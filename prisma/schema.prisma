@@ -1,0 +1,58 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Contact {
+  id        Int      @id @default(autoincrement())
+  name      String   @db.VarChar(255)
+  email     String   @db.VarChar(255)
+  phone     String?  @db.VarChar(50)
+  company   String?  @db.VarChar(255)
+  service   String?  @db.VarChar(100)
+  message   String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@index([email])
+  @@index([createdAt(sort: Desc)])
+  @@map("contacts")
+}
+
+model NewsletterSubscriber {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique @db.VarChar(255)
+  subscribedAt DateTime @default(now()) @map("subscribed_at") @db.Timestamptz
+  isActive     Boolean  @default(true) @map("is_active")
+
+  @@index([email])
+  @@map("newsletter_subscribers")
+}
+
+model ProjectInquiry {
+  id          Int      @id @default(autoincrement())
+  name        String   @db.VarChar(255)
+  email       String   @db.VarChar(255)
+  phone       String?  @db.VarChar(50)
+  company     String?  @db.VarChar(255)
+  projectType String?  @map("project_type") @db.VarChar(100)
+  budget      String?  @db.VarChar(100)
+  timeline    String?  @db.VarChar(100)
+  description String
+  services    String?
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@index([email])
+  @@index([createdAt(sort: Desc)])
+  @@map("project_inquiries")
+}
